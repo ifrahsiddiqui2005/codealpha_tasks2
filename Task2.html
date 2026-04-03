@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>NeoCalc | Smart Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #121926, #070b10);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+      padding: 1rem;
+    }
+
+   
+    .calculator {
+      background: rgba(18, 24, 32, 0.8);
+      backdrop-filter: blur(20px);
+      border-radius: 2.2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      padding: 1.2rem;
+      width: 100%;
+      max-width: 360px;
+      transition: all 0.2s ease;
+    }
+
+    .display {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 1.5rem;
+      padding: 0.9rem 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    #expression {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-size: 2.2rem;
+      font-weight: 500;
+      text-align: right;
+      color: #f5f9ff;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      outline: none;
+      overflow-x: auto;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .display:focus-within {
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(90, 160, 255, 0.4);
+    }
+
+   
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+   
+    .btn {
+      background: rgba(28, 35, 45, 0.9);
+      border: none;
+      border-radius: 1.2rem;
+      padding: 0.75rem 0;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #eef3ff;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(2px);
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    
+    .operator {
+      background: #2a3b54;
+      color: #bfdaff;
+      font-size: 1.5rem;
+    }
+
+   
+    .equals {
+      background: #2b6e8f;
+      color: white;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 0 #1a4a62;
+    }
+
+    .clear {
+      background: #3d2c38;
+      color: #ffbcab;
+    }
+
+   
+    .function {
+      background: #293b46;
+      color: #cce6ff;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .digit {
+      background: #1f2c38;
+      font-weight: 600;
+    }
+
+    
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 400px) {
+      .calculator {
+        max-width: 320px;
+        padding: 1rem;
+      }
+      .btn {
+        padding: 0.65rem 0;
+        font-size: 1.2rem;
+        border-radius: 1rem;
+      }
+      #expression {
+        font-size: 1.9rem;
+      }
+      .buttons {
+        gap: 0.5rem;
+      }
+    }
+
+  
+    @media (hover: hover) {
+      .btn:hover {
+        background: rgba(55, 68, 88, 0.95);
+        filter: brightness(1.03);
+      }
+      .operator:hover {
+        background: #3a5682;
+      }
+      .equals:hover {
+        background: #3b85aa;
+      }
+    }
+
+   
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .error-shake {
+      animation: shake 0.2s ease-in-out 0s 2;
+      color: #ffb09e !important;
+    }
+  </style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display">
+    <input type="text" id="expression" readonly value="0" aria-label="calculator display">
+  </div>
+  <div class="buttons">
+   
+    <button class="btn clear" data-action="ac">AC</button>
+    <button class="btn clear" data-action="del">⌫</button>
+    <button class="btn function" data-action="percent">%</button>
+    <button class="btn operator" data-op="/">÷</button>
+
+   
+    <button class="btn digit" data-digit="7">7</button>
+    <button class="btn digit" data-digit="8">8</button>
+    <button class="btn digit" data-digit="9">9</button>
+    <button class="btn operator" data-op="*">×</button>
+
+  
+    <button class="btn digit" data-digit="4">4</button>
+    <button class="btn digit" data-digit="5">5</button>
+    <button class="btn digit" data-digit="6">6</button>
+    <button class="btn operator" data-op="-">−</button>
+
+    <button class="btn digit" data-digit="1">1</button>
+    <button class="btn digit" data-digit="2">2</button>
+    <button class="btn digit" data-digit="3">3</button>
+    <button class="btn operator" data-op="+">+</button>
+
+
+    <button class="btn digit span-2" data-digit="0">0</button>
+    <button class="btn digit" data-digit=".">.</button>
+    <button class="btn function" data-action="plusminus">±</button>
+    <button class="btn function" data-action="sqrt">√</button>
+    <button class="btn function" data-action="square">x²</button>
+
+   
+    <button class="btn equals span-2" data-action="equals">=</button>
+  </div>
+</div>
+
+<script>
+  const displayInput = document.getElementById('expression');
+  
+ 
+  let currentExpression = "";     
+  let justEvaluated = false;     
+  let lastError = false;          
+
+  // Update display (shows '0' when empty)
+  function updateDisplay() {
+    displayInput.value = currentExpression === "" ? "0" : currentExpression;
+    displayInput.classList.remove("error-shake");
+    lastError = false;
+  }
+
+  
+  function evaluateExpression(expr) {
+    let sanitized = expr.replace(/×/g, '*').replace(/÷/g, '/').trim();
+    if (sanitized === "") return 0;
+    if (!/^[\d+\-*/%.\s]+$/.test(sanitized)) {
+      throw new Error("Invalid characters");
+    }
+    const result = new Function('return (' + sanitized + ')')();
+    if (isNaN(result) || !isFinite(result)) throw new Error("Math Error");
+    return parseFloat(result.toFixed(10));
+  }
+
+ 
+  function applyUnaryOperation(operation) {
+    if (lastError) resetCalculator();
+    let currentVal = 0;
+    try {
+      currentVal = currentExpression === "" ? 0 : evaluateExpression(currentExpression);
+    } catch {
+      currentExpression = "0";
+      currentVal = 0;
+      justEvaluated = false;
+      updateDisplay();
+    }
+    let newVal;
+    switch (operation) {
+      case 'percent': newVal = currentVal / 100; break;
+      case 'plusminus': newVal = -currentVal; break;
+      case 'sqrt':
+        if (currentVal < 0) {
+          displayInput.classList.add("error-shake");
+          lastError = true;
+          return;
+        }
+        newVal = Math.sqrt(currentVal);
+        break;
+      case 'square': newVal = currentVal * currentVal; break;
+      default: return;
+    }
+    if (isNaN(newVal) || !isFinite(newVal)) {
+      displayInput.classList.add("error-shake");
+      lastError = true;
+      return;
+    }
+    let formatted = String(parseFloat(newVal.toFixed(10)));
+    if (formatted === "-0") formatted = "0";
+    currentExpression = formatted;
+    justEvaluated = false;
+    updateDisplay();
+  }
+
+  function resetCalculator() {
+    currentExpression = "";
+    justEvaluated = false;
+    lastError = false;
+    updateDisplay();
+  }
+
+  
+  function deleteLastChar() {
+    if (lastError) {
+      resetCalculator();
+      return;
+    }
+    if (justEvaluated) {
+      resetCalculator();
+      return;
+    }
+    if (currentExpression.length > 0) {
+      currentExpression = currentExpression.slice(0, -1);
+      updateDisplay();
+    } else {
+      updateDisplay();
+    }
+  }
+
+
+  function appendToExpression(value) {
+    if (lastError) resetCalculator();
+    if (justEvaluated) {
+      currentExpression = "";
+      justEvaluated = false;
+    }
+    
+    if (value === '0' && currentExpression === "0") return;
+    
+    if (value === '.') {
+      const lastToken = currentExpression.split(/[+\-*/%]/).pop();
+      if (lastToken.includes('.')) return;
+      if (currentExpression === "" || /[+\-*/%]$/.test(currentExpression)) {
+        currentExpression += "0.";
+        updateDisplay();
+        return;
+      }
+    }
+    currentExpression += value;
+    updateDisplay();
+  }
+
+ 
+  function appendOperator(op) {
+    if (lastError) resetCalculator();
+    let mappedOp = op;
+    if (op === '×') mappedOp = '*';
+    if (op === '÷') mappedOp = '/';
+    
+    if (justEvaluated) {
+      justEvaluated = false;
+      if (currentExpression === "") currentExpression = "0";
+      currentExpression += mappedOp;
+      updateDisplay();
+      return;
+    }
+    if (currentExpression === "") {
+      currentExpression = "0" + mappedOp;
+      updateDisplay();
+      return;
+    }
+    const lastChar = currentExpression[currentExpression.length - 1];
+    if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+      currentExpression = currentExpression.slice(0, -1) + mappedOp;
+    } else {
+      currentExpression += mappedOp;
+    }
+    updateDisplay();
+  }
+
+  
+  function evaluateEquals() {
+    if (lastError) {
+      resetCalculator();
+      return;
+    }
+    if (currentExpression === "") currentExpression = "0";
+    let trimmed = currentExpression.replace(/[+\-*/%]+$/, '');
+    if (trimmed === "") trimmed = "0";
+    currentExpression = trimmed;
+    updateDisplay();
+    try {
+      let result = evaluateExpression(currentExpression);
+      let resultStr = String(parseFloat(result.toFixed(10)));
+      if (resultStr === "-0") resultStr = "0";
+      currentExpression = resultStr;
+      justEvaluated = true;
+      updateDisplay();
+    } catch (err) {
+      displayInput.classList.add("error-shake");
+      lastError = true;
+      currentExpression = "";
+      updateDisplay();
+    }
+  }
+
+  function handleKeyboard(e) {
+    const key = e.key;
+    if (/^[0-9]$/.test(key)) { e.preventDefault(); appendToExpression(key); }
+    else if (key === '.') { e.preventDefault(); appendToExpression('.'); }
+    else if (key === '+' || key === '-') { e.preventDefault(); appendOperator(key); }
+    else if (key === '*') { e.preventDefault(); appendOperator('×'); }
+    else if (key === '/') { e.preventDefault(); appendOperator('÷'); }
+    else if (key === '%') { e.preventDefault(); applyUnaryOperation('percent'); }
+    else if (key === 'Enter' || key === '=') { e.preventDefault(); evaluateEquals(); }
+    else if (key === 'Escape') { e.preventDefault(); resetCalculator(); }
+    else if (key === 'Backspace') { e.preventDefault(); deleteLastChar(); }
+    else if (key === 's' || key === 'S') { e.preventDefault(); applyUnaryOperation('square'); }
+    else if (key === 'r' || key === 'R') { e.preventDefault(); applyUnaryOperation('sqrt'); }
+  }
+
+  
+  function initEventListeners() {
+    document.querySelectorAll('[data-digit]').forEach(btn => {
+      btn.addEventListener('click', () => appendToExpression(btn.getAttribute('data-digit')));
+    });
+    document.querySelectorAll('[data-op]').forEach(btn => {
+      btn.addEventListener('click', () => appendOperator(btn.getAttribute('data-op')));
+    });
+    document.querySelector('[data-action="ac"]')?.addEventListener('click', resetCalculator);
+    document.querySelector('[data-action="del"]')?.addEventListener('click', deleteLastChar);
+    document.querySelector('[data-action="percent"]')?.addEventListener('click', () => applyUnaryOperation('percent'));
+    document.querySelector('[data-action="plusminus"]')?.addEventListener('click', () => applyUnaryOperation('plusminus'));
+    document.querySelector('[data-action="sqrt"]')?.addEventListener('click', () => applyUnaryOperation('sqrt'));
+    document.querySelector('[data-action="square"]')?.addEventListener('click', () => applyUnaryOperation('square'));
+    document.querySelector('[data-action="equals"]')?.addEventListener('click', evaluateEquals);
+  }
+
+  function init() {
+    resetCalculator();
+    initEventListeners();
+    window.addEventListener('keydown', handleKeyboard);
+  }
+  init();
+</script>
+</body>
+</html>
